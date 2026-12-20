@@ -5,10 +5,11 @@ from util.PhoenixIOUtil import PhoenixIOUtil
 
 class SystemController:
 
-    def __init__(self, connector, feedback_loader, feedbackv2_loader):
+    def __init__(self, connector, feedback_loader, feedbackv2_loader, servicereportv2_loader):
         self.connector = connector
         self.feedback_loader = feedback_loader
         self.feedbackv2_loader = feedbackv2_loader
+        self.servicereportv2_loader = servicereportv2_loader
 
 
     # if the system is fetching a selection of user ids, then there is no need to
@@ -24,6 +25,15 @@ class SystemController:
         load_thread = threading.Thread(target=self.feedbackv2_loader.load_by_userId, args=(userIds, isGlobal), name="load-feedback-v2-by-userids")
         load_thread.start()
         return PhoenixIOUtil.handle_response_message("STARTED", "A load for feedback-v2 has started.", "")
+
+    def run_servicereportv2_load(self, userIds : list[str], isGlobal: bool):
+        if len(userIds) == 0:
+            return PhoenixIOUtil.handle_response_message(
+                "ERROR", "A job was submitted to download feedback-v2 entries for 0 userIds.", "")
+        load_thread = threading.Thread(target=self.servicereportv2_loader.load_by_userId, args=(userIds, isGlobal),
+                                       name="load-servicereport-v2-by-userids")
+        load_thread.start()
+        return PhoenixIOUtil.handle_response_message("STARTED", "A load for servicereport-v2 has started.", "")
 
     def run_load(self, load_type, parameter):
         # if the load_type = region, then parameter could be 1,2 3,n

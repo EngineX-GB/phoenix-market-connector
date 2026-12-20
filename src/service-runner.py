@@ -11,6 +11,7 @@ from persistence.PersistenceNET import PersistenceNET
 from core.SystemController import SystemController
 from loader.PhoenixFeedbackFetcher import PhoenixFeedbackFetcher
 from PhoenixFeedbackV2Loader import PhoenixFeedbackV2Loader
+from PhoenixServiceReportV2Loader import PhoenixServiceReportV2Loader
 from util.PhoenixIOUtil import PhoenixIOUtil
 from util.PropertyFileReader import PropertyFileReader
 
@@ -84,7 +85,8 @@ persistence = PersistenceNET(propertyManager)
 connector = PhoenixMobileConnector(propertyManager, persistence, True)
 feedback_fetcher = PhoenixFeedbackFetcher(propertyManager)
 feedbackv2_loader = PhoenixFeedbackV2Loader(propertyManager, True)
-system_controller = SystemController(connector, feedback_fetcher, feedbackv2_loader)
+servicereportsv2_loader = PhoenixServiceReportV2Loader(propertyManager, True)
+system_controller = SystemController(connector, feedback_fetcher, feedbackv2_loader, servicereportsv2_loader)
 
 
 @app.get('/ping')
@@ -116,6 +118,15 @@ def run_feedbackv2_load_recent_ratings(userIds: list[str]):
 def run_feedbackv2_load_all_ratings(userIds: list[str]):
     return system_controller.run_feedbackv2_load(userIds, True)
 
+
+@app.post("/load/servicereportv2/recent")
+def run_servicereportsv2_load_recent_reports(userIds: list[str]):
+    return system_controller.run_servicereportv2_load(userIds, False)
+
+
+@app.post("/load/servicereportv2/all")
+def run_servicereportsv2_load_all_reports(userIds: list[str]):
+    return system_controller.run_servicereportv2_load(userIds, True)
 
 @app.get("/config")
 def get_config():

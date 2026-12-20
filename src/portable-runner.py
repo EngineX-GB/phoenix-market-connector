@@ -171,7 +171,7 @@ try:
             epgMobileConnector = EpgMobileConnector(propertyManager)
             epgMobileConnector.main()
         elif sys.argv[1] == "servicereports":
-            serviceReportLoader = PhoenixServiceReportV2Loader(propertyManager)
+            serviceReportLoader = PhoenixServiceReportV2Loader(propertyManager, False)
             serviceReportLoader.execute([sys.argv[2]])
         elif sys.argv[1] == "feedbackv2":
             feedbackV2Loader = PhoenixFeedbackV2Loader(propertyManager, False)

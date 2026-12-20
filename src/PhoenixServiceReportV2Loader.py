@@ -1,4 +1,5 @@
 import datetime
+import json
 import os
 import time
 
@@ -7,14 +8,17 @@ import requests
 from model.ServiceReportFeed import ServiceReportFeed
 from PhoenixAbstractV2DataLoader import PhoenixAbstractV2DataLoader
 from model import PropertyManager
+from service.ClientService import ClientService
+from model.ServiceReportV2PayloadRequest import ServiceReportV2PayloadRequest
 
 
 class PhoenixServiceReportV2Loader(PhoenixAbstractV2DataLoader):
 
-    def __init__(self, propertyManager: PropertyManager):
+    def __init__(self, propertyManager: PropertyManager, isServiceMode: bool):
         # initialise directories
         super().__init__()
         self.propertyManager = propertyManager
+        self.isServiceMode = isServiceMode
         self.reports_feed_directory = self.propertyManager.getFeedsServiceReportsV2Directory()
         self.global_reports_feed_directory = self.propertyManager.getFeedsServiceReportsV2Directory() + "/global"
         if not os.path.exists(self.reports_feed_directory):
@@ -54,12 +58,20 @@ class PhoenixServiceReportV2Loader(PhoenixAbstractV2DataLoader):
         elif number_of_reports > 0 and number_of_pages == 1:
             print("[INFO] Loading service report for user: [" + str(user_id) + "], Reports : " + str(number_of_reports) + ", Pages:[" + str(number_of_pages) + "], Page 1")
             records = self.parse_data(data)
-            self.generate_feed_file(records, user_id, 1, isGlobal)
+            if self.isServiceMode:
+                print("[DEBUG] Publishing feedback data to the data ingestion service")
+                self.save_and_publish(records, user_id)
+            else:
+                self.generate_feed_file(records, user_id, 1, isGlobal)
         elif number_of_reports > 0 and number_of_pages > 1:
             print("[INFO] Loading service report for user: [" + str(user_id) + "], Reports: " + str(number_of_reports) + ", Pages : [" + str(number_of_pages) + "], Page 1")
             # get the first page, which is already loaded in memory
             records = self.parse_data(data)
-            self.generate_feed_file(records, user_id, 1, isGlobal)
+            if self.isServiceMode:
+                print("[DEBUG] Publishing feedback data to the data ingestion service")
+                self.save_and_publish(records, user_id)
+            else:
+                self.generate_feed_file(records, user_id, 1, isGlobal)
 
             # now loop through the remaining pages (only if isGlobal is true)
             # otherwise if isGlobal is false (i.e. it's a standard daily feed) then get the one page only.
@@ -73,7 +85,10 @@ class PhoenixServiceReportV2Loader(PhoenixAbstractV2DataLoader):
 
                         response_payload = response.json()
                         records = self.parse_data(response_payload)
-                        self.generate_feed_file(records, user_id, i, isGlobal)
+                        if self.isServiceMode:
+                            self.save_and_publish(records, user_id)
+                        else:
+                            self.generate_feed_file(records, user_id, i, isGlobal)
                         time.sleep(1)
                     else:
                         print("[ERROR] Error in reading feed : " + str(response.status_code))
@@ -196,3 +211,33 @@ class PhoenixServiceReportV2Loader(PhoenixAbstractV2DataLoader):
                 print("[INFO] Service report for user : " + user_id + " is already downloaded. Ignoring...")
             else:
                 self.parse_feed(int(user_id), isGlobal)
+
+    # 201226: This function is created for allowing the user to download service reports
+    # for a selection of users.
+    # This is not used for the portable version of the market connector, only for the service mode
+    # TODO: Finish this off 201226
+    def load_by_userId (self, userIds: list[str], isGlobal : bool):
+        print(f"[INFO] Running load function for fetching servicereports-v2 in service mode. isGlobal: {isGlobal}")
+        if self.isServiceMode:
+            ClientService.send_notification(self.propertyManager.getClientServiceEndpoint(), "update", "load", "OK", "Loading service report for assets started")
+        for userId in userIds:
+            self.parse_feed(userId, isGlobal)
+        if self.isServiceMode:
+            ClientService.send_notification(self.propertyManager.getClientServiceEndpoint(),"update", "load", "OK", "Loading service report for assets completed")
+
+    def save_and_publish(self, records: list[ServiceReportFeed], user_id : str):
+        strRecords = []
+        # the list of records will be of type PhoenixClient.
+        # Convert to string before transferring over the wire.
+        for r in records:
+            strRecords.append(r.generate_record())
+
+        requestPayload = ServiceReportV2PayloadRequest(records=strRecords, user_id=user_id)
+
+        jsonRecords = json.dumps(requestPayload.model_dump())
+        ingestionServiceEndpoint = self.propertyManager.getIngestionServiceEndpoint()
+        response = requests.post(url=ingestionServiceEndpoint + "/servicereportv2", data=jsonRecords)
+        if response.status_code != 201 and response.status_code != 200:
+            print("[ERROR] Failed to publish records for ingestion. Error code : " + str(response.status_code))
+        else:
+            print("[INFO] Successfully published records for ingestion. Code : " + str(response.status_code))
