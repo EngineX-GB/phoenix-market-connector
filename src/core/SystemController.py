@@ -50,12 +50,30 @@ class SystemController:
             load_thread.start()
             return PhoenixIOUtil.handle_response_message("STARTED", f"A load for region {parameter} has started.","")
         elif load_type == "feedback":
+            # refers to the v1 (legacy) feedback loader. To remove at a later date
             thread_name = "LOAD_FEEDBACK"
             if self.is_thread_running(thread_name):
                 return PhoenixIOUtil.handle_response_message("ERROR","Feedback loading is currently in progress.","")
             load_thread = threading.Thread(target=self.feedback_loader.main, args=(["feedback","--standard"],), name=thread_name)
             load_thread.start()
             return PhoenixIOUtil.handle_response_message("STARTED", "Feedback loading has started.", "")
+        elif load_type == "feedback-v2":
+            # refers to the v2 (modern) feedback loader.
+            thread_name = "LOAD_FEEDBACK_V2"
+            if self.is_thread_running(thread_name):
+                return PhoenixIOUtil.handle_response_message("ERROR", "Feedback-v2 loading is currently in progress.", "")
+            load_thread = threading.Thread(target=self.feedbackv2_loader.execute, args=(["feedback-v2", "--standard"],),
+                                           name=thread_name)
+            load_thread.start()
+            return PhoenixIOUtil.handle_response_message("STARTED", "Feedback-v2 loading has started.", "")
+        elif load_type == "servicereports":
+            thread_name = "LOAD_SERVICEREPORTS"
+            if self.is_thread_running(thread_name):
+                return PhoenixIOUtil.handle_response_message("ERROR", "Service report loading is currently in progress.", "")
+            load_thread = threading.Thread(target=self.servicereportv2_loader.execute, args=(["servicereports", "--standard"],),
+                                           name=thread_name)
+            load_thread.start()
+            return PhoenixIOUtil.handle_response_message("STARTED", "Service report loading has started.", "")
 
     def is_thread_running(self, thread_name):
         thread_list = threading.enumerate()

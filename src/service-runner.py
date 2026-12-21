@@ -108,6 +108,10 @@ def run_load_by_region(regionid: str):
 def run_feedback_load():
     return system_controller.run_load("feedback", None)
 
+@app.post('/load/feedbackv2')
+def run_feedbackv2_load():
+    return system_controller.run_load("feedback-v2", None)
+
 
 @app.post("/load/feedbackv2/recent")
 def run_feedbackv2_load_recent_ratings(userIds: list[str]):
@@ -118,6 +122,9 @@ def run_feedbackv2_load_recent_ratings(userIds: list[str]):
 def run_feedbackv2_load_all_ratings(userIds: list[str]):
     return system_controller.run_feedbackv2_load(userIds, True)
 
+@app.post('/load/servicereportsv2')
+def run_servicereports_load():
+    return system_controller.run_load("servicereports", None)
 
 @app.post("/load/servicereportv2/recent")
 def run_servicereportsv2_load_recent_reports(userIds: list[str]):

@@ -232,7 +232,11 @@ class PhoenixServiceReportV2Loader(PhoenixAbstractV2DataLoader):
         for r in records:
             strRecords.append(r.generate_record())
 
-        requestPayload = ServiceReportV2PayloadRequest(records=strRecords, user_id=user_id)
+        # 2026-12-21: When running a full load for service reports (based on available assets for today
+        # user_id was an integer. Other flows (e.g. service reports for specific assets) have the user_id as a string.
+        # As a quick fix, this is being converted to a string on the fly - even if the string is already a string.
+        # There should be no side-effects to this.
+        requestPayload = ServiceReportV2PayloadRequest(records=strRecords, user_id=str(user_id))
 
         jsonRecords = json.dumps(requestPayload.model_dump())
         ingestionServiceEndpoint = self.propertyManager.getIngestionServiceEndpoint()
