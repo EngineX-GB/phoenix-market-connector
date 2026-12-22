@@ -103,6 +103,10 @@ def get_service_configs():
 def run_load_by_region(regionid: str):
     return system_controller.run_load("region", regionid)
 
+@app.post('/load/regions')
+def run_load_all_regions():
+    return system_controller.run_load("all-regions", None)
+
 
 @app.post('/load/feedback')
 def run_feedback_load():

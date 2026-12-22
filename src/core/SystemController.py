@@ -49,6 +49,18 @@ class SystemController:
             load_thread = threading.Thread(target=self.connector.main, args=(parameter,), name=thread_name)
             load_thread.start()
             return PhoenixIOUtil.handle_response_message("STARTED", f"A load for region {parameter} has started.","")
+        elif load_type == "all-regions":
+            thread_name = "LOAD_ALL_REGIONS"  # e.g. LOAD_REGION_1
+            # check that there is no existing thread running this process:
+            if self.is_thread_running(thread_name):
+                return PhoenixIOUtil.handle_response_message("ERROR",
+                                                             f"A load for all regions is currently in progress.","")
+            # initialise required I/O for this workflow
+            self.connector.start()
+
+            load_thread = threading.Thread(target=self.connector.runLoadForAllRegions, args=(), name=thread_name)
+            load_thread.start()
+            return PhoenixIOUtil.handle_response_message("STARTED", f"A load for all regions has started.","")
         elif load_type == "feedback":
             # refers to the v1 (legacy) feedback loader. To remove at a later date
             thread_name = "LOAD_FEEDBACK"

@@ -216,6 +216,21 @@ class PhoenixMobileConnector:
                     statsMap[region] = totalNumberOfPages
         return statsMap
 
+    def runLoadForAllRegions(self):
+        self.main("1")
+        self.main("2")
+        self.main("3")
+        self.main("4")
+        self.main("5")
+        self.main("6")
+        self.main("7")
+        self.main("8")
+        self.main("9")
+        self.main("10")
+        self.main("11")
+        self.main("12")
+        self.main("14")
+
     def main(self, region):
         useNewUserIdSearchLoader = True     # a flag to turn off the old user id loader.
         print("[INFO] Retrieving data for Region " + str(region))
