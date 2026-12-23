@@ -87,8 +87,9 @@ connector = PhoenixMobileConnector(propertyManager, persistence, True)
 feedback_fetcher = PhoenixFeedbackFetcher(propertyManager)
 feedbackv2_loader = PhoenixFeedbackV2Loader(propertyManager, True)
 servicereportsv2_loader = PhoenixServiceReportV2Loader(propertyManager, True)
-system_controller = SystemController(connector, feedback_fetcher, feedbackv2_loader, servicereportsv2_loader)
 connectorV2 = PhoenixMarketConnectorV2Loader(propertyManager, persistence, True)
+system_controller = SystemController(connector, connectorV2, feedback_fetcher, feedbackv2_loader, servicereportsv2_loader)
+
 
 
 @app.get('/ping')
@@ -105,9 +106,17 @@ def get_service_configs():
 def run_load_by_region(regionid: str):
     return system_controller.run_load("region", regionid)
 
+@app.post('/load/v2/region/{regionid}')
+def run_load_by_region_v2(regionid: str):
+    return system_controller.run_load("region-v2", regionid)
+
 @app.post('/load/regions')
 def run_load_all_regions():
     return system_controller.run_load("all-regions", None)
+
+@app.post('/load/v2/regions')
+def run_load_all_regions_v2():
+    return system_controller.run_load("all-regions-v2", None)
 
 
 @app.post('/load/feedback')

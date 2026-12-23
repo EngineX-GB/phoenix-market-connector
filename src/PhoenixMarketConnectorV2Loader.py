@@ -25,6 +25,10 @@ class PhoenixMarketConnectorV2Loader:
         self.phoenix_client_data_v2_loader = PhoenixClientDataV2Loader(property_manager, persistence, isServiceMode)
         self.isServiceMode = isServiceMode
 
+
+    def start(self):
+        self.persistence.start()
+
     def load(self, region):
         regionString = PhoenixUtil.resolveRegionCode(region)
         if regionString is not None:
@@ -98,3 +102,18 @@ class PhoenixMarketConnectorV2Loader:
                 urls.append(c.urlPage)
             self.persistence.updateUserTempDataFile(urls)
             sys.exit(0)
+
+    def runLoadForAllRegions(self):
+        self.load("1")
+        self.load("2")
+        self.load("3")
+        self.load("4")
+        self.load("5")
+        self.load("6")
+        self.load("7")
+        self.load("8")
+        self.load("9")
+        self.load("10")
+        self.load("11")
+        self.load("12")
+        self.load("14")
