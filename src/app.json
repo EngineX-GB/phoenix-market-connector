@@ -1,6 +1,6 @@
 {
     "application": "phoenix-market-connector",
-    "version": "4.0.6",
+    "version": "4.0.7",
     "date": "2026-12-23",
     "changeset": [
         "2022-11-27 | Adding app.json and application details parameter",
