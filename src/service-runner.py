@@ -12,6 +12,7 @@ from core.SystemController import SystemController
 from loader.PhoenixFeedbackFetcher import PhoenixFeedbackFetcher
 from PhoenixFeedbackV2Loader import PhoenixFeedbackV2Loader
 from PhoenixServiceReportV2Loader import PhoenixServiceReportV2Loader
+from PhoenixMarketConnectorV2Loader import PhoenixMarketConnectorV2Loader
 from util.PhoenixIOUtil import PhoenixIOUtil
 from util.PropertyFileReader import PropertyFileReader
 
@@ -87,6 +88,7 @@ feedback_fetcher = PhoenixFeedbackFetcher(propertyManager)
 feedbackv2_loader = PhoenixFeedbackV2Loader(propertyManager, True)
 servicereportsv2_loader = PhoenixServiceReportV2Loader(propertyManager, True)
 system_controller = SystemController(connector, feedback_fetcher, feedbackv2_loader, servicereportsv2_loader)
+connectorV2 = PhoenixMarketConnectorV2Loader(propertyManager, persistence, True)
 
 
 @app.get('/ping')
@@ -142,6 +144,12 @@ def run_servicereportsv2_load_all_reports(userIds: list[str]):
 @app.get("/config")
 def get_config():
     return propertyManager.get_list_of_configs()
+
+
+@app.get("/test")
+def run_test(regionId : str):
+    connectorV2.load(regionId) # load the london region
+
 
 
 def env_dump():

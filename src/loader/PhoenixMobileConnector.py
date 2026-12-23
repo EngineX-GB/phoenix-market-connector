@@ -28,7 +28,7 @@ from PathController import PathController
 
 from service.ClientService import ClientService
 
-from PhoenixClientV2Loader import PhoenixClientV2Loader
+from PhoenixClientListV2Loader import PhoenixClientListV2Loader
 
 
 class PhoenixMobileConnector:
@@ -274,8 +274,8 @@ class PhoenixMobileConnector:
         else:
             regionString = PhoenixUtil.resolveRegionCode(region)
             if regionString is not None:
-                clientLoader = PhoenixClientV2Loader(self.propertyManager)
-                user_id_set = clientLoader.load(regionString)
+                clientListLoader = PhoenixClientListV2Loader(self.propertyManager)
+                user_id_set = clientListLoader.load(regionString)
                 self.processDiscoveredUserIdList(user_id_set)
                 if self.isServiceMode:
                     ClientService.send_notification(self.propertyManager.getClientServiceEndpoint(), "update",
