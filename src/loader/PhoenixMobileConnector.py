@@ -28,7 +28,7 @@ from PathController import PathController
 
 from service.ClientService import ClientService
 
-from PhoenixClientV2Loader import PhoenixClientV2Loader
+from PhoenixClientListV2Loader import PhoenixClientListV2Loader
 
 
 class PhoenixMobileConnector:
@@ -216,6 +216,21 @@ class PhoenixMobileConnector:
                     statsMap[region] = totalNumberOfPages
         return statsMap
 
+    def runLoadForAllRegions(self):
+        self.main("1")
+        self.main("2")
+        self.main("3")
+        self.main("4")
+        self.main("5")
+        self.main("6")
+        self.main("7")
+        self.main("8")
+        self.main("9")
+        self.main("10")
+        self.main("11")
+        self.main("12")
+        self.main("14")
+
     def main(self, region):
         useNewUserIdSearchLoader = True     # a flag to turn off the old user id loader.
         print("[INFO] Retrieving data for Region " + str(region))
@@ -259,8 +274,8 @@ class PhoenixMobileConnector:
         else:
             regionString = PhoenixUtil.resolveRegionCode(region)
             if regionString is not None:
-                clientLoader = PhoenixClientV2Loader(self.propertyManager)
-                user_id_set = clientLoader.load(regionString)
+                clientListLoader = PhoenixClientListV2Loader(self.propertyManager)
+                user_id_set = clientListLoader.load(regionString)
                 self.processDiscoveredUserIdList(user_id_set)
                 if self.isServiceMode:
                     ClientService.send_notification(self.propertyManager.getClientServiceEndpoint(), "update",

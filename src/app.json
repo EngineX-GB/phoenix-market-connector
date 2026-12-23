@@ -1,7 +1,7 @@
 {
     "application": "phoenix-market-connector",
-    "version": "4.0.1",
-    "date": "2026-11-08",
+    "version": "4.0.6",
+    "date": "2026-12-23",
     "changeset": [
         "2022-11-27 | Adding app.json and application details parameter",
         "2022-11-29 | Enable page range downloading",
@@ -14,6 +14,8 @@
         "2026-02-13 | Added smart-loading mode for feedback-v2 downloading",
         "2026-02-13 | Added new shell script for processing feeds in the background",
         "2026-02-14 | Added template for the image viewer page.",
-        "2026-11-08 | Replaced user-id fetch (from html parsing) to using API"
+        "2026-11-08 | Replaced user-id fetch (from html parsing) to using API",
+        "2026-12-21 | Add Service Report Loading for selected users and for all users for the day",
+        "2026-12-22 | Integrating the v2 API for client data (for service mode only)"
     ]
 }

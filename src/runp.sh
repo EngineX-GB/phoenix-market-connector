@@ -5,10 +5,13 @@
 # sh .././run.sh --report											Generates Client and Watch list report for London Region
 # sh .././run.sh --group <start_region_number> <end_region_number>	Downloads data between start_region_number and end_region_number
 # sh .././run.sh --stats											Get Stats on Available data (stored on the service provider)
+# sh runp.sh --v2 --all
+# sh runp.sh --v2 --region 1
 # encode to Linux encoding
 # 2025-11-02: This script is used for running the code referencing the python interpreter using the python files.
 #             This is not to be used with the final release binary
 # 2026-02-14: Added Order Raising Feed Management and fixes
+# 2026-12-23: Adding the v2 API load call:
 
 load() {
 	python portable-runner.py 1
@@ -179,6 +182,10 @@ elif [ $1 = '--all' ]
 	then load
 elif [ $1 = '--region' ]
 	then python portable-runner.py $2
+elif [ $1 = '--v2' ] && [ $2 = '--region' ]
+  then python portable-runner.py v2 region $3
+elif [ $1 = '--v2' ] && [ $2 = '--all' ]
+  then python portable-runner.py v2 all
 elif [ $1 = '--regionx' ] && [ $3 = '--range' ]
 	then echo "This operation is no longer supported"
 	# (deprecated) then python portable-runner.py region $2 start $4 end $5

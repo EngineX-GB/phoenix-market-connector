@@ -6,9 +6,31 @@ import json
 class PhoenixUtil:
 
     @staticmethod
+    def e_node():
+        return "trocse"
+
+    @staticmethod
+    def e2_node():
+        return "trocsE"
+
+    @staticmethod
     def extractUserId(text):
         res = re.search("userID\\=([0-9]+)", text)
         return res.group(1)
+
+    # 2026-12-22: this function is added for checking the value of a json field
+    # if is none
+    @staticmethod
+    def checkJsonNodeAndReturnValue(node, type):
+        if node is None:
+            if type == "integer":
+                return 0
+            else:
+                return "-"
+        else:
+            if type == "integer" and isinstance(node, str) and "-" in node:
+                return 0
+        return node
 
     @staticmethod
     def checkNodeAndReturnValue(node, type):
@@ -93,4 +115,5 @@ class PhoenixUtil:
             "14": "channel-island"
         }
         return regions.get(regionId)
+
 

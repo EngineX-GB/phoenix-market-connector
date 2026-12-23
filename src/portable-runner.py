@@ -10,9 +10,9 @@ from portable.WatchListManager import WatchListManager
 from PathController import PathController
 from PhoenixServiceReportV2Loader import PhoenixServiceReportV2Loader
 from PhoenixFeedbackV2Loader import PhoenixFeedbackV2Loader
+from PhoenixMarketConnectorV2Loader import PhoenixMarketConnectorV2Loader
 from loader.PhoenixOrderLoader import PhoenixOrderLoader
 from PhoenixPreviewFetcher import PhoenixPreviewFetcher
-from PhoenixClientV2Loader import PhoenixClientV2Loader
 from util.PhoenixUtil import PhoenixUtil
 from util.PropertyFileReader import PropertyFileReader
 from model.PropertyManager import PropertyManager
@@ -97,6 +97,7 @@ propertyFileReader = PropertyFileReader(".././properties/config.properties")
 propertyManager = PropertyManager(propertyFileReader)
 persistence = PersistenceIO(propertyManager)
 connector = PhoenixMobileConnector(propertyManager, persistence, False)
+connector_v2 = PhoenixMarketConnectorV2Loader(propertyManager, persistence, False)
 
 
 # initialise some basic things that need to exist before starting.
@@ -127,9 +128,14 @@ try:
                 connector.processCustomUserSearch(userIdsList)
             else:
                 print("[ERROR] No user ids defined.")
-        elif sys.argv[1] == "get-london-list":
-            client_loader = PhoenixClientV2Loader(propertyManager)
-            client_loader.load("london")   # this is purely for testing purposes. To remove later
+        elif sys.argv[1] == "v2":
+            if sys.argv[2] == "region":
+                regionId = sys.argv[3]
+                connector_v2.start()
+                connector_v2.load(regionId)
+            if sys.argv[2] == "all":
+                connector_v2.start()
+                connector_v2.runLoadForAllRegions()
         elif sys.argv[1] == "region":
             if sys.argv[3] == "page":
                 connector.start()
@@ -171,7 +177,7 @@ try:
             epgMobileConnector = EpgMobileConnector(propertyManager)
             epgMobileConnector.main()
         elif sys.argv[1] == "servicereports":
-            serviceReportLoader = PhoenixServiceReportV2Loader(propertyManager)
+            serviceReportLoader = PhoenixServiceReportV2Loader(propertyManager, False)
             serviceReportLoader.execute([sys.argv[2]])
         elif sys.argv[1] == "feedbackv2":
             feedbackV2Loader = PhoenixFeedbackV2Loader(propertyManager, False)

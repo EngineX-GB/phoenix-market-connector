@@ -11,6 +11,8 @@ from persistence.PersistenceNET import PersistenceNET
 from core.SystemController import SystemController
 from loader.PhoenixFeedbackFetcher import PhoenixFeedbackFetcher
 from PhoenixFeedbackV2Loader import PhoenixFeedbackV2Loader
+from PhoenixServiceReportV2Loader import PhoenixServiceReportV2Loader
+from PhoenixMarketConnectorV2Loader import PhoenixMarketConnectorV2Loader
 from util.PhoenixIOUtil import PhoenixIOUtil
 from util.PropertyFileReader import PropertyFileReader
 
@@ -56,11 +58,11 @@ def create_default_properties(config_file_path: str, template_file_path: str, do
             if line.startswith("request.payload.facetby="):
                 line = line.replace("request.payload.facetby=", "").strip()
                 r_line = line[::-1]
-                line = "request.payload.facetby=" + str(r_line) +"\n"
+                line = "request.payload.facetby=" + str(r_line) + "\n"
             if line.startswith("request.payload.filterby="):
                 line = line.replace("request.payload.filterby=", "").strip()
                 r_line = line[::-1]
-                line = "request.payload.filterby=" + str(r_line) +"\n"
+                line = "request.payload.filterby=" + str(r_line) + "\n"
             if "\"cookie\":" in line:
                 line = line.replace("\"cookie\":", "").strip()
                 r_line = line[::-1]
@@ -84,12 +86,16 @@ persistence = PersistenceNET(propertyManager)
 connector = PhoenixMobileConnector(propertyManager, persistence, True)
 feedback_fetcher = PhoenixFeedbackFetcher(propertyManager)
 feedbackv2_loader = PhoenixFeedbackV2Loader(propertyManager, True)
-system_controller = SystemController(connector, feedback_fetcher, feedbackv2_loader)
+servicereportsv2_loader = PhoenixServiceReportV2Loader(propertyManager, True)
+connectorV2 = PhoenixMarketConnectorV2Loader(propertyManager, persistence, True)
+system_controller = SystemController(connector, connectorV2, feedback_fetcher, feedbackv2_loader, servicereportsv2_loader)
+
 
 
 @app.get('/ping')
 def ping():
     return {"response": "pong"}
+
 
 @app.get("/configs")
 def get_service_configs():
@@ -100,15 +106,59 @@ def get_service_configs():
 def run_load_by_region(regionid: str):
     return system_controller.run_load("region", regionid)
 
+@app.post('/load/v2/region/{regionid}')
+def run_load_by_region_v2(regionid: str):
+    return system_controller.run_load("region-v2", regionid)
+
+@app.post('/load/regions')
+def run_load_all_regions():
+    return system_controller.run_load("all-regions", None)
+
+@app.post('/load/v2/regions')
+def run_load_all_regions_v2():
+    return system_controller.run_load("all-regions-v2", None)
+
 
 @app.post('/load/feedback')
 def run_feedback_load():
     return system_controller.run_load("feedback", None)
 
+@app.post('/load/feedbackv2')
+def run_feedbackv2_load():
+    return system_controller.run_load("feedback-v2", None)
 
-@app.post("/load/feedbackv2")
-def run_feedbackv2_load(userIds: list[str]):
-    return system_controller.run_feedbackv2_load(userIds)
+
+@app.post("/load/feedbackv2/recent")
+def run_feedbackv2_load_recent_ratings(userIds: list[str]):
+    return system_controller.run_feedbackv2_load(userIds, False)
+
+
+@app.post("/load/feedbackv2/all")
+def run_feedbackv2_load_all_ratings(userIds: list[str]):
+    return system_controller.run_feedbackv2_load(userIds, True)
+
+@app.post('/load/servicereportsv2')
+def run_servicereports_load():
+    return system_controller.run_load("servicereports", None)
+
+@app.post("/load/servicereportv2/recent")
+def run_servicereportsv2_load_recent_reports(userIds: list[str]):
+    return system_controller.run_servicereportv2_load(userIds, False)
+
+
+@app.post("/load/servicereportv2/all")
+def run_servicereportsv2_load_all_reports(userIds: list[str]):
+    return system_controller.run_servicereportv2_load(userIds, True)
+
+@app.get("/config")
+def get_config():
+    return propertyManager.get_list_of_configs()
+
+
+@app.get("/test")
+def run_test(regionId : str):
+    connectorV2.load(regionId) # load the london region
+
 
 
 def env_dump():

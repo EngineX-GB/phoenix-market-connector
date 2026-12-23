@@ -4,7 +4,7 @@ import time
 import requests
 
 
-class PhoenixClientV2Loader:
+class PhoenixClientListV2Loader:
 
     def __init__(self, propertyManager):
         self.propertyManager = propertyManager
