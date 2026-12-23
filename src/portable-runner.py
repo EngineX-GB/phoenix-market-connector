@@ -10,6 +10,7 @@ from portable.WatchListManager import WatchListManager
 from PathController import PathController
 from PhoenixServiceReportV2Loader import PhoenixServiceReportV2Loader
 from PhoenixFeedbackV2Loader import PhoenixFeedbackV2Loader
+from PhoenixMarketConnectorV2Loader import PhoenixMarketConnectorV2Loader
 from loader.PhoenixOrderLoader import PhoenixOrderLoader
 from PhoenixPreviewFetcher import PhoenixPreviewFetcher
 from util.PhoenixUtil import PhoenixUtil
@@ -96,6 +97,7 @@ propertyFileReader = PropertyFileReader(".././properties/config.properties")
 propertyManager = PropertyManager(propertyFileReader)
 persistence = PersistenceIO(propertyManager)
 connector = PhoenixMobileConnector(propertyManager, persistence, False)
+connector_v2 = PhoenixMarketConnectorV2Loader(propertyManager, persistence, False)
 
 
 # initialise some basic things that need to exist before starting.
@@ -126,6 +128,14 @@ try:
                 connector.processCustomUserSearch(userIdsList)
             else:
                 print("[ERROR] No user ids defined.")
+        elif sys.argv[1] == "v2":
+            if sys.argv[2] == "region":
+                regionId = sys.argv[3]
+                connector_v2.start()
+                connector_v2.load(regionId)
+            if sys.argv[2] == "all":
+                connector_v2.start()
+                connector_v2.runLoadForAllRegions()
         elif sys.argv[1] == "region":
             if sys.argv[3] == "page":
                 connector.start()
