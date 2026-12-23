@@ -92,8 +92,9 @@ class PhoenixMarketConnectorV2Loader:
                     clientRecords.append(rec)
                 time.sleep(2) # put a sleep of one second following each request.
             return clientRecords
-        except (KeyboardInterrupt, requests.exceptions.HTTPError, requests.exceptions.ConnectionError, Exception):
+        except (KeyboardInterrupt, requests.exceptions.HTTPError, requests.exceptions.ConnectionError, Exception) as e:
             print("[WARN] Ending script due to interrupt signal....Records captured : " + str(len(clientRecords)))
+            print(f"[WARN] Exception Message : {e}")
             self.persistence.save(clientRecords)
             # update the filter userid list
             urls = []
